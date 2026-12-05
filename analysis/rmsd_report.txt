@@ -1,0 +1,28 @@
+RMSD report - 3PTB / benzamidine re-docking
+==============================================
+crystal ligand : C:\Users\14336\Documents\deepseek-harness\default-workspace\igem\repo\analysis\..\prep\ligand.pdb
+docked pose    : C:\Users\14336\Documents\deepseek-harness\default-workspace\igem\repo\analysis\..\docking\vina_out.pdbqt (MODEL 1)
+
+RMSD over all labelings of the same molecule:
+   0.366 A   (N1/N2 swapped, ring flipped)
+   1.129 A   (N kept, ring flipped)
+   1.590 A   (N1/N2 swapped, ring kept)
+   1.915 A   (N kept, ring kept)
+
+naive RMSD (identity labelling) : 1.915 A
+symmetry-corrected RMSD         : 0.366 A   <- report this one
+best labeling                   : N1/N2 swapped, ring flipped
+
+Per-atom deviation under the best labeling:
+  atom   deviation (A)
+  C         0.241
+  C1        0.216
+  C2        0.505
+  C3        0.542
+  C4        0.207
+  C5        0.419
+  C6        0.458
+  N1        0.274
+  N2        0.221
+
+2 A convention: 0.37 A < 2.0 A  ->  SUCCESS

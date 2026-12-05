@@ -1,0 +1,25 @@
+# AutoDock Vina configuration - 3PTB re-docking of benzamidine
+# Run from this directory:  vina --config config.txt
+
+receptor = ../prep/receptor.pdbqt
+ligand   = ../prep/ligand.pdbqt
+
+# Search box: centred on the geometric centre of the crystal ligand.
+# Edge length 22 A: the task recommends 22-26 A, i.e. clearly larger than the
+# ligand's longest dimension (5.0 A here) so that the whole S1 pocket is covered
+# and the ligand is free to explore orientations other than the crystal one.
+center_x = -1.759
+center_y = 14.461
+center_z = 16.916
+size_x   = 22
+size_y   = 22
+size_z   = 22
+
+# 32 is ~2x the default; benzamidine has only one rotatable bond so this is
+# cheap and makes the result stable across random seeds.
+exhaustiveness = 32
+num_modes      = 9
+seed           = 42
+cpu            = 8
+
+out = vina_out.pdbqt

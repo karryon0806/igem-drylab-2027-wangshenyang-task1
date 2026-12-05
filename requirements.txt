@@ -1,0 +1,5 @@
+# Python packages needed for this submission.
+# PyMOL open source ships Windows / Linux / macOS wheels on PyPI.
+pymol-open-source==3.2.0a0.post5859
+openbabel==3.2.1
+numpy==2.5.5
