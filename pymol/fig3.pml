@@ -46,9 +46,9 @@ set dash_radius, 0.07
 
 # ---- framing ---------------------------------------------------------------
 orient (byres (protein within 6.0 of docked))
-turn x, -12
-turn y, 8
-zoom docked, 6.8
+turn x, -50
+turn y, -25
+zoom docked, 5.6
 
 set antialias, 2
 set ray_shadows, 1

@@ -113,14 +113,14 @@ def figure3():
     panel_letter(d, "C")
 
     # --- hydrogen-bond badges (positions from a probe render) --------------
-    anchors = {"1": (1183, 970), "2": (1066, 1045), "3": (1016, 1030), "4": (978, 1094)}
-    for xy, n in [((1232, 928), "1"), ((1046, 972), "2"),
-                  ((1046, 1100), "3"), ((918, 1152), "4")]:
+    anchors = {"1": (1293, 1142), "2": (1097, 1178), "3": (891, 908), "4": (921, 1104)}
+    for xy, n in [((1352, 1102), "1"), ((1034, 1226), "2"),
+                  ((826, 880), "3"), ((852, 1146), "4")]:
         leader(d, xy, anchors[n], width=2)
         badge(d, xy, n)
 
     # --- hydrogen-bond table, top right ------------------------------------
-    x0, y0, x1, y1 = 1430, 70, 2300, 380
+    x0, y0, x1, y1 = 1480, 70, 2320, 380
     d.rounded_rectangle([x0, y0, x1, y1], radius=18, fill=(255, 255, 255),
                         outline=(205, 212, 218), width=3)
     d.text((x0 + 28, y0 + 18), "Hydrogen bonds", font=font(34, bold=True), fill=INK)
@@ -137,12 +137,12 @@ def figure3():
 
     # --- residue callouts (anchor = CA, found with a probe render) ---------
     fb = font(38, bold=True)
-    callouts = [("TRP215", (1290, 300), (1171, 477)),
-                ("GLY216", (610, 650), (894, 672)),
-                ("VAL213", (1610, 590), (1444, 620)),
-                ("GLY219", (690, 1170), (907, 1107)),
-                ("ASP189", (640, 1430), (998, 1373)),
-                ("SER190", (1470, 1310), (1288, 1213))]
+    callouts = [("TRP215", (700, 236), (1284, 531)),
+                ("GLY216", (628, 520), (916, 645)),
+                ("VAL213", (1930, 890), (1773, 950)),
+                ("GLY219", (300, 690), (571, 712)),
+                ("ASP189", (742, 1672), (1017, 1601)),
+                ("SER190", (1590, 1476), (1356, 1411))]
     for label, text_xy, anchor in callouts:
         leader(d, text_xy, anchor)
         d.text(text_xy, label, font=fb, fill=INK)
