@@ -3,3 +3,4 @@
 pymol-open-source==3.2.0a0.post5859
 openbabel==3.2.1
 numpy==2.5.5
+pillow>=12.0

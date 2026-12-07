@@ -8,15 +8,15 @@ table and the residue callouts), which is the step the task describes as
 "post-processing in Illustrator / Figma / Inkscape" - done here in code so that
 it is reproducible.
 
-Run from the repository root:
-    python postprocess.py
+Run from anywhere:
+    python scripts/postprocess.py
 """
 import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-FIG = os.path.join(HERE, "figures")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIG = os.path.join(ROOT, "figures")
 
 INK = (31, 45, 61)          # dark slate, used for all text
 BLUE = (47, 93, 138)        # crystal pose

@@ -50,10 +50,11 @@ igem-drylab-2027-wangshenyang-task1/
 ├── README.md            this file: reproduction steps + answers to the three questions
 ├── AI_USAGE.md          which parts were AI-assisted, and what I did myself
 ├── requirements.txt     Python packages (PyMOL, Open Babel, NumPy, Pillow)
-├── run_all.bat          one click: steps 2-7 including the figure typesetting
-├── run_prep.bat         steps 2-3 only (split + convert)
-├── run_dock.bat         step 5 only (docking)
-├── postprocess.py       step 7b: the typographic layer of the figures
+├── scripts/             all helper scripts, nothing else
+│   ├── run_all.bat      one click: steps 2-7 including the figure typesetting
+│   ├── run_prep.bat     steps 2-3 only (split + convert)
+│   ├── run_dock.bat     step 5 only (docking)
+│   └── postprocess.py   step 7b: captions and the typographic layer
 ├── figures/             the three delivered PNGs, caption burned into each panel
 ├── pymol/               fig1.pml, fig2.pml, fig3.pml - the rendering scripts
 ├── docking/             config.txt, vina_out.pdbqt, vina_log.txt
@@ -62,17 +63,16 @@ igem-drylab-2027-wangshenyang-task1/
 └── docs/                fig2_attempt1_cartoon_artifact.png (see Troubleshooting)
 ```
 
-The task's suggested layout is followed; five items are extra and each has a job:
+The task's suggested layout is followed; four items are extra and each has a job:
 
 | extra item | why it exists |
 |---|---|
 | `requirements.txt` | the task recommends shipping an environment file if you have one |
-| `run_*.bat` | one-click reproduction on Windows; the README also lists the plain commands for other systems |
-| `postprocess.py` | the "post-processing in Illustrator" step of the task, done in code |
+| `scripts/` | one folder for everything executable except the scientific code: the three `.bat` entry points and `postprocess.py` (the "post-processing in Illustrator" step, done in code) |
 | `analysis/` | the RMSD calculation is a separate deliverable (step 6) and is not docking itself |
 | `docs/` | keeps the failed first render out of `figures/` while still documenting it |
 
-`run_all.bat` chains all steps; the individual commands are listed below.
+`scripts\run_all.bat` chains all steps; the individual commands are listed below.
 
 **Step 1 — download the structure** (not scripted)
 
@@ -127,8 +127,8 @@ python analysis/rmsd.py
 **Step 7 — figures**
 
 ```bash
-pymol -cq pymol/fig1.pml      # → figures/raw_fig1.png  (same for fig2, fig3)
-python postprocess.py         # → figures/figure1_overview.png ...
+pymol -cq pymol/fig1.pml            # → figures/raw_fig1.png  (same for fig2, fig3)
+python scripts/postprocess.py       # → figures/figure1_overview.png ...
 ```
 
 PyMOL renders the molecules only; `postprocess.py` adds the panel letters, the arrow, the
