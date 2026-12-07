@@ -1,7 +1,7 @@
+# files that should never be committed
 __pycache__/
 *.pyc
 Thumbs.db
 desktop.ini
-scratch/
-prep/demo_ligand.pdb
+# intermediate renders: produced by pymol/fig*.pml, consumed and removed by scripts/postprocess.py
 figures/raw_fig*.png

@@ -171,4 +171,10 @@ if __name__ == "__main__":
     figure1()
     figure2()
     figure3()
+    # the raw renders are intermediate: remove them so figures/ holds only the
+    # three delivered images
+    for n in (1, 2, 3):
+        raw = os.path.join(FIG, f"raw_fig{n}.png")
+        if os.path.exists(raw):
+            os.remove(raw)
     print("figures written")
