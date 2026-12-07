@@ -17,14 +17,14 @@ set cartoon_transparency, 1.0, protein
 select pocket, byres (protein within 4.5 of docked) and resi 189+190+213+215+216+219
 show sticks, pocket and not elem H
 set stick_radius, 0.16, pocket
-color 0x4A5560, pocket and elem C
-color 0x2F5D8A, pocket and elem N
-color 0xC0392B, pocket and elem O
+color 0xB0BAC4, pocket and elem C
+color 0x7FA0C0, pocket and elem N
+color 0xD08C80, pocket and elem O
 set stick_transparency, 0.0
 
 # ---- ligand ----------------------------------------------------------------
 show sticks, docked
-set stick_radius, 0.28, docked
+set stick_radius, 0.30, docked
 color 0xE4502A, docked and elem C
 color 0x2F5D8A, docked and elem N
 hide sticks, docked and elem H
@@ -43,20 +43,6 @@ hide labels, hb*
 set dash_radius, 0.07
 
 
-
-# ---- numbered H-bond callouts (1-4) ---------------------------------------
-pseudoatom hb1num, pos=[-1.818, 11.184, 16.343]
-pseudoatom hb2num, pos=[-2.433, 11.478, 14.552]
-pseudoatom hb3num, pos=[-3.471, 15.403, 14.310]
-pseudoatom hb4num, pos=[-3.456, 13.257, 13.726]
-label hb1num, "1"
-label hb2num, "2"
-label hb3num, "3"
-label hb4num, "4"
-set label_size, 22
-set label_color, 0x1A1A1A
-set label_outline_color, white
-set label_outline, 1
 
 # ---- framing ---------------------------------------------------------------
 orient (byres (protein within 6.0 of docked))
