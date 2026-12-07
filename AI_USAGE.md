@@ -54,8 +54,7 @@ explanations, and the design decisions for the figures and the text.
 - A batch file captured Vina's exit code after a `type` command, so failures were silently
   ignored; the exit code is now stored in a variable immediately after Vina runs.
 - The first version of Figure 2 kept the protein cartoon and PyMOL drew dark slivers at the
-  ribbon breaks on top of the ligand (`docs/fig2_attempt1_cartoon_artifact.png`); the cartoon
-  was removed.
+  ribbon breaks on top of the ligand; the cartoon was removed.
 - `pymol -cq script.py` resolves `__file__` inside the PyMOL package, not to the script, so
   path handling based on `__file__` failed; the extraction script is now run from the `prep/`
   directory with relative paths.
