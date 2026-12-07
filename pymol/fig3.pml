@@ -25,7 +25,7 @@ set stick_transparency, 0.0
 # ---- ligand ----------------------------------------------------------------
 show sticks, docked
 set stick_radius, 0.28, docked
-color 0xE2603F, docked and elem C
+color 0xE4502A, docked and elem C
 color 0x2F5D8A, docked and elem N
 hide sticks, docked and elem H
 
@@ -36,22 +36,27 @@ distance hb3, docked and name N2, protein and resi 219 and name O
 distance hb4, docked and name N2, protein and resi 189 and name OD1
 
 set dash_color, 0xC9A227
-set dash_width, 2.6
+set dash_width, 3.6
 set dash_length, 0.30
-set dash_gap, 0.28
-set dash_radius, 0.05
+set dash_gap, 0.26
 hide labels, hb*
-set label_size, 18
-set label_color, 0x2C3E50
+set dash_radius, 0.07
 
-# ---- residue labels --------------------------------------------------------
-label pocket and name CA and (resi 189+190+215+216+219+213), "%s%s" % (resn, resi)
-set label_font_id, 7
+
+
+# ---- numbered H-bond callouts (1-4) ---------------------------------------
+pseudoatom hb1num, pos=[-1.818, 11.184, 16.343]
+pseudoatom hb2num, pos=[-2.433, 11.478, 14.552]
+pseudoatom hb3num, pos=[-3.471, 15.403, 14.310]
+pseudoatom hb4num, pos=[-3.456, 13.257, 13.726]
+label hb1num, "1"
+label hb2num, "2"
+label hb3num, "3"
+label hb4num, "4"
+set label_size, 22
+set label_color, 0x1A1A1A
 set label_outline_color, white
-set label_connector, 1
-set label_connector_color, 0x9AA7B0
-set label_connector_width, 1.2
-set label_position, (0.0, 2.6, 0.0)
+set label_outline, 1
 
 # ---- framing ---------------------------------------------------------------
 orient (byres (protein within 6.0 of docked))
@@ -67,4 +72,4 @@ set specular, 0.22
 set shininess, 40
 set ray_trace_mode, 0
 
-png figures/figure3_closeup.png, width=2400, height=1800, dpi=300, ray=1
+png figures/raw_fig3.png, width=2400, height=1800, dpi=300, ray=1

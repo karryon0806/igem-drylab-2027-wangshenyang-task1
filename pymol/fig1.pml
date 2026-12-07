@@ -16,15 +16,15 @@ set cartoon_side_chain_helper, 1
 set cartoon_oval_length, 1.15
 set cartoon_transparency, 0.0, protein
 
-color 0x5B7DB1, protein and ss H
-color 0xC2A24A, protein and ss S
-color 0x9FAEB8, protein and ss L+
+color 0x3E6DB5, protein and ss H
+color 0xD9A227, protein and ss S
+color 0xAFC0CC, protein and ss L+
 
 # ---- ligand ----------------------------------------------------------------
 show sticks, ligand
 set stick_radius, 0.28, ligand
-color 0xE2603F, ligand and elem C
-color 0x2F5D8A, ligand and elem N
+color 0xE4502A, ligand and elem C
+color 0x1F4E79, ligand and elem N
 show spheres, ligand and elem C
 set sphere_scale, 0.22, ligand and elem C
 
@@ -37,11 +37,11 @@ zoom protein, 0.78
 
 set antialias, 2
 set ray_shadows, 1
-set ray_shadow_decay_factor, 0.1
-set ambient, 0.30
-set direct, 0.65
-set specular, 0.25
+set ray_shadow_decay_factor, 0.05
+set ambient, 0.55
+set direct, 0.50
+set specular, 0.35
 set shininess, 45
 set ray_trace_mode, 0
 
-png figures/figure1_overview.png, width=2400, height=1800, ray=1
+png figures/raw_fig1.png, width=2400, height=1800, ray=1

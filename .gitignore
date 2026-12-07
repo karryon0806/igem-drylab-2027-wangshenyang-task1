@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 Thumbs.db
 desktop.ini
+scratch/
+prep/demo_ligand.pdb

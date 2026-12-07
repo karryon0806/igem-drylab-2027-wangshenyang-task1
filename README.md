@@ -1,9 +1,9 @@
 # iGEM JLU-CP 2027 · Dry Lab · Task 1
 ## Re-docking of benzamidine into bovine trypsin (PDB 3PTB)
 
-A re-docking experiment: the ligand is taken out of its crystal structure, docked back
+A re-docking experiment: benzamidine is taken out of its crystal structure, docked back
 with AutoDock Vina, and the predicted pose is compared with the experimental one.
-Three figures were rendered with PyMOL.
+Three figures were rendered with PyMOL and annotated in a reproducible post-processing step.
 
 | item | value |
 |---|---|
@@ -14,8 +14,11 @@ Three figures were rendered with PyMOL.
 | **RMSD vs. crystal** | **0.37 Å** (symmetry-corrected), 1.92 Å if atoms are paired by file order |
 | Verdict | successful reproduction (< 2 Å) |
 
-The docked pose sits in the S1 pocket and reproduces the crystallographic binding mode,
-including the bidentate salt bridge to Asp189 and the hydrogen bonds to Ser190 and Gly219.
+**Sanity check against experiment.** The same numbers converted to a dissociation constant:
+Vina's −6.208 kcal/mol corresponds to K<sub>d</sub> ≈ 30 µM. The measured inhibition constant of
+benzamidine for trypsin is K<sub>i</sub> = 18.4 µM (Mares-Guia & Shaw, *J. Biol. Chem.* **1965**,
+240, 1579–1585), i.e. ΔG = −6.46 kcal/mol. The predicted and experimental values differ by
+0.25 kcal/mol.
 
 ---
 
@@ -23,19 +26,20 @@ including the bidentate salt bridge to Asp189 and the hydrogen bonds to Ser190 a
 
 | tool | version | role |
 |---|---|---|
-| Python | 3.13 | runs the preparation / analysis scripts |
-| PyMOL | 3.2 (open source) | splitting the structure, rendering all figures |
+| Python | 3.13 | preparation, analysis and figure post-processing |
+| PyMOL | 3.2 (open source) | splitting the structure, rendering the figures |
 | Open Babel | 3.2.1 | PDB → PDBQT conversion, ligand protonation |
 | AutoDock Vina | 1.2.7 | the docking engine |
+| Pillow | 12 | typographic layer of the figures (panel letters, labels, table) |
 
-On Windows all three can be installed without conda:
+Installation on Windows, without conda:
 
 ```bash
-pip install -r requirements.txt          # PyMOL + Open Babel + NumPy
-# Vina: download vina_1.2.7_win.exe from github.com/ccsb-scripps/AutoDock-Vina/releases
+pip install -r requirements.txt
+# Vina: vina_1.2.7_win.exe from github.com/ccsb-scripps/AutoDock-Vina/releases
 ```
 
-Nothing here needs a GPU; the whole pipeline runs in well under a minute on a laptop.
+No GPU is needed; the whole pipeline runs in about 15 seconds on a laptop.
 
 ---
 
@@ -43,14 +47,24 @@ Nothing here needs a GPU; the whole pipeline runs in well under a minute on a la
 
 ```
 repo/
-├── prep/      3PTB.pdb → receptor.pdb / ligand.pdb → receptor.pdbqt / ligand.pdbqt
-├── docking/   Vina configuration and output
-├── analysis/  RMSD calculation
-├── pymol/     the three rendering scripts
-└── figures/   the delivered images
+├── prep/          3PTB.pdb → receptor.pdb / ligand.pdb → receptor.pdbqt / ligand.pdbqt
+├── docking/       Vina configuration and output
+├── analysis/      RMSD calculation
+├── pymol/         the three rendering scripts
+├── figures/       raw renders + the delivered, annotated images
+├── docs/          archived first attempt (see Troubleshooting)
+└── postprocess.py adds the typographic layer to the three renders
 ```
 
-**Step 1 — split the structure** (`prep/01_extract.py`)
+`run_all.bat` chains all steps; the individual commands are listed below.
+
+**Step 1 — download the structure** (not scripted)
+
+```
+https://files.rcsb.org/download/3PTB.pdb   →  prep/3PTB.pdb
+```
+
+**Step 2 — split the structure** (`prep/01_extract.py`)
 
 ```bash
 cd prep
@@ -59,68 +73,140 @@ cd ..
 ```
 
 Loads 3PTB, removes the 62 water molecules and the single Ca²⁺ ion (the preprocessing
-prescribed for this system), writes `receptor.pdb` (1629 protein atoms) and
-`ligand.pdb` (the 9 heavy atoms of benzamidine), and prints the ligand centroid.
+prescribed for this system), writes `receptor.pdb` (1629 protein atoms) and `ligand.pdb`
+(the 9 heavy atoms of benzamidine), and prints the ligand centroid.
 
-**Step 2 — convert to PDBQT** (`run_prep.bat`)
+**Step 3 — convert to PDBQT**
 
 ```bash
-obabel receptor.pdb -O receptor.pdbqt -xr                          # rigid receptor
+obabel receptor.pdb -O receptor.pdbqt -xr
 obabel ligand.pdb   -O ligand.pdbqt   -p 7.4 --partialcharge gasteiger
 ```
 
-`-p 7.4` adds the hydrogens that the crystal structure does not resolve and protonates
-the amidine group to amidinium, which is the form that binds Asp189.
-`--partialcharge gasteiger` assigns partial charges instead of writing zeros.
+`-xr` writes a rigid receptor (no ROOT/BRANCH, no rotatable bonds).
+`-p 7.4` adds the hydrogens that X-ray crystallography cannot see and protonates the amidine
+group to amidinium. This is not cosmetic: without `-p` Open Babel writes the ligand with
+**no hydrogens at all** and types both nitrogens as acceptors, so no hydrogen-bond donor is
+left (see the control experiment below).
 
-**Step 3 — dock** (`run_dock.bat`, config in `docking/config.txt`)
+**Step 4 — the search box** (`docking/config.txt`)
+
+Centre = geometric centre of the crystal ligand, edge = 22 Å. The ligand's longest dimension
+is 5.0 Å, so the box leaves at least 8 Å of free space on every side: the ligand can rotate
+freely. Shrinking the box until the answer looks right would invalidate the test.
+
+**Step 5 — dock**
 
 ```bash
+cd docking
 vina --config config.txt
 ```
 
-22 Å cubic box centred on the crystal ligand, `exhaustiveness = 32`, `seed = 42`,
-9 output modes. The box is deliberately larger than the ligand (its longest dimension is
-5.0 Å) so that the ligand is free to find an orientation other than the crystal one —
-shrinking the box until the answer looks right would make the test meaningless.
-
-**Step 4 — RMSD** (`analysis/rmsd.py`)
+**Step 6 — RMSD** (`analysis/rmsd.py`)
 
 ```bash
 python analysis/rmsd.py
 ```
 
-Compares MODEL 1 of `docking/vina_out.pdbqt` with `prep/ligand.pdb` and writes
-`analysis/rmsd_report.txt`.
+**Step 7 — figures**
 
-**Step 5 — figures** (`pymol/fig1.pml`, `fig2.pml`, `fig3.pml`)
-
-```
-pymol -cq pymol/fig1.pml      # ... fig2.pml, fig3.pml
+```bash
+pymol -cq pymol/fig1.pml      # → figures/raw_fig1.png  (same for fig2, fig3)
+python postprocess.py         # → figures/figure1_overview.png ...
 ```
 
-Each script is self-contained: it loads the structures, applies the custom palette,
-lighting and framing, and ray-traces a 2400 × 1800 px PNG with a white background.
+PyMOL renders the molecules only; `postprocess.py` adds the panel letters, the arrow, the
+RMSD value, the colour legend, the residue callouts and the hydrogen-bond table. This is the
+"post-processing in Illustrator / Figma" step of the task, done in code so that it is
+reproducible.
 
 ---
 
 ## Figures
 
-**Figure 1 — `figures/figure1_overview.png`**
-Bovine trypsin (ribbon, helices blue / β-strands ochre / loops grey) with benzamidine
-(coral) bound in the S1 pocket. Shows where the ligand sits in the whole enzyme.
+**A — `figures/figure1_overview.png`**
+Bovine trypsin (ribbon; helices blue, β-strands amber, loops pale grey) with benzamidine
+(coral) bound in the S1 pocket. The arrow marks the ligand, which sits at the bottom of a
+narrow groove on the protein surface.
 
-**Figure 2 — `figures/figure2_superposition.png`**
-The experimental crystal pose (steel-blue wireframe) and the Vina top-ranked pose
-(coral ball-and-stick) overlaid. The two coincide; RMSD = 0.37 Å.
+**B — `figures/figure2_superposition.png`**
+The experimental crystal pose (steel-blue wireframe) and the Vina top-ranked pose (coral
+ball-and-stick) overlaid. The coral object lies on top of the blue wireframe; RMSD = 0.37 Å.
+The two representations differ (wireframe vs. solid) as well as the colours, so the overlap
+is legible even in greyscale.
 
-**Figure 3 — `figures/figure3_closeup.png`**
-Close-up of the S1 pocket. Trp215, Gly216, Val213, Asp189, Ser190 and Gly219 are
-labelled; hydrogen bonds between the amidinium group and Asp189 OD1/OD2, Gly219 O and
-Ser190 OG are drawn as dashed lines.
+**C — `figures/figure3_closeup.png`**
+Close-up of the S1 pocket. Four hydrogen bonds between the amidinium group and the enzyme are
+drawn as dashed lines and numbered ①–④; the table gives the partners and distances. The
+surrounding residues (Asp189, Ser190, Gly219, Gly216, Trp215, Val213) are labelled with
+leaders so that no label covers the structure.
 
-All figures: white background, ray-traced, 2400 × 1800 px (long edge > 2000 px),
-non-default palette.
+All figures: white background, ray-traced, 2400 × 1800 px (long edge > 2000 px), custom
+palette (no PyMOL default green / rainbow).
+
+---
+
+## Parameter choices and control experiments
+
+All runs use `seed = 42` and `exhaustiveness = 32` unless stated otherwise.
+
+**Search effort is not critical for this system** (same box, different `exhaustiveness`):
+
+| exhaustiveness | runtime | top score (kcal/mol) | RMSD (Å) |
+|---|---|---|---|
+| 8 (default) | 1.5 s | −6.204 | 0.384 |
+| 16 | 1.7 s | −6.204 | 0.368 |
+| **32 (used)** | 2.8 s | −6.208 | 0.366 |
+| 64 | 5.3 s | −6.204 | 0.368 |
+
+**The result does not depend on the random seed** (exhaustiveness 32):
+
+| seed | top score | RMSD (Å) |
+|---|---|---|
+| 1 | −6.200 | 0.377 |
+| 7 | −6.200 | 0.374 |
+| **42 (used)** | −6.208 | 0.366 |
+| 123 | −6.201 | 0.377 |
+
+Four independent random starts reach the same pose, i.e. the search converges.
+
+**Box size** (centre fixed, seed 42):
+
+| edge | top score | RMSD (Å) |
+|---|---|---|
+| 18 Å | −6.199 | 0.379 |
+| **22 Å (used)** | −6.208 | 0.366 |
+| 26 Å | −6.208 | 0.373 |
+
+The answer is insensitive to the box between 18 and 26 Å, which is why 22 Å (the low end of
+the range recommended by the task) is safe here.
+
+**Control — what happens without protonation at pH 7.4:**
+
+| ligand preparation | top score | RMSD (Å) |
+|---|---|---|
+| `-p 7.4 --partialcharge gasteiger` | −6.208 | 0.366 |
+| no `-p` (no hydrogens, N typed as acceptor) | −4.641 | 0.489 |
+
+The pose is still roughly right — the shape of benzamidine is specific enough for the search
+to find the pocket — but the score drops by 1.6 kcal/mol, which is what losing the two
+hydrogen bonds to Asp189 costs. This is the expected behaviour for a scoring function whose
+hydrogen-bond term is what rewards the salt bridge, and it is why the protonation state
+matters even when the pose looks fine.
+
+---
+
+## Troubleshooting
+
+**Figure 2, first attempt.** Keeping the protein cartoon in the overlay looked informative on
+paper, but PyMOL's ray tracer drew dark slivers at the chain breaks, right next to the ligand,
+and the semi-transparent ribbon crossed in front of the molecule
+(`docs/fig2_attempt1_cartoon_artifact.png`). Removing the cartoon fixed both problems and made
+the figure stronger: the subject is the agreement between two poses, and the protein was only
+noise around it.
+
+**The black slivers are a known PyMOL rendering artefact** at ribbon ends, not a problem with
+the structure or the docking.
 
 ---
 
@@ -128,51 +214,55 @@ non-default palette.
 
 **1. In three to five sentences, explain what re-docking is actually validating.**
 
-Re-docking validates the *whole protocol* — the preprocessing, the protonation state,
-the search box and the scoring function — against a case where the correct answer is
-known in advance. If the ligand is placed back within 2 Å of its crystallographic pose,
-the same settings can reasonably be trusted when a novel compound is docked into the same
-pocket. If it does not, the pipeline is telling you that something in your setup (or the
-scoring function itself) cannot describe this system, and any prediction for new
-compounds is unreliable. What it does *not* validate is ranking: reproducing one pose
-says nothing about whether the score of a second molecule is ordered correctly.
-It is a sanity check, not a proof of accuracy.
+Re-docking validates the *whole protocol* — the preprocessing, the protonation state, the
+search box and the scoring function — against a case where the correct answer is known in
+advance. If the ligand is placed back within 2 Å of its crystallographic pose, the same
+settings can reasonably be trusted when a novel compound is docked into the same pocket. If it
+does not, the pipeline is telling you that something in the setup (or the scoring function
+itself) cannot describe this system, and any prediction for new compounds is unreliable. What
+it does *not* validate is ranking: reproducing one pose says nothing about whether the score
+of a second molecule is ordered correctly. It is a sanity check, not a proof of accuracy.
 
 **2. What RMSD did you obtain? Based on the 2 Å convention, was the reproduction successful?**
 
-0.37 Å after accounting for the symmetry of the ligand, which is below the 2 Å threshold,
-so the reproduction succeeded. The naïve number obtained by pairing atoms in file order
-is 1.92 Å — still under 2 Å, but three times worse than the truth, for a purely
-bookkeeping reason. Benzamidinium has two internal symmetries: its two NH₂ groups are
-equivalent, and the phenyl ring can be rotated 180° about the C1–C4 axis. Vina is free to
-write the pose with either labelling, so the physically meaningful deviation is the
-minimum over those equivalent labellings, which is what `analysis/rmsd.py` enumerates.
-Per-atom deviations under that labelling are 0.2–0.5 Å (see `analysis/rmsd_report.txt`).
+0.37 Å after accounting for the symmetry of the ligand, which is below the 2 Å threshold, so
+the reproduction succeeded. The naïve number obtained by pairing atoms in file order is
+1.92 Å — still under 2 Å, but five times worse than the truth, for a purely bookkeeping
+reason. Benzamidinium has two internal symmetries: its two NH₂ groups are equivalent, and the
+phenyl ring can be rotated 180° about the C1–C4 axis. Vina keeps the input atom order but the
+pose it finds may be symmetry-related to the crystal one, so the physically meaningful
+deviation is the minimum over the equivalent labellings, which is what `analysis/rmsd.py`
+enumerates. Per-atom deviations under that labelling are 0.2–0.5 Å
+(`analysis/rmsd_report.txt`).
 
 **3. Which step took the longest to resolve, and how did you ultimately overcome it?**
 
-Getting a working toolchain and a correctly prepared ligand took the most time.
-PyMOL / Open Babel / Vina are three separate programs, each with its own installation
-path on Windows, and the first attempts failed on missing DLLs and the interpreter not
-finding PyMOL. The scientific part that took longest was the ligand preparation: a PDBQT
-written without protonation leaves the amidine neutral, so there is no group to form the
-salt bridge with Asp189 and the ligand is scored as if it were a different molecule.
-The fix was to convert with `-p 7.4 --partialcharge gasteiger` and to check the output
-file by hand (the two nitrogens must carry hydrogens and be typed as donors) before
-docking. A second, quieter problem was the RMSD itself: the first number looked bad until
-it became clear that the atom labelling, not the pose, was responsible — which is why the
-final script enumerates the symmetric labellings explicitly.
+Two things. First, the ligand preparation: a PDBQT written without `-p` contains no hydrogens
+and types both amidine nitrogens as acceptors, so the molecule that is docked is chemically
+not the molecule that binds; the fix was to protonate at pH 7.4 and to verify the output by
+counting atoms and checking the atom types by hand (9 → 13 atoms, N instead of NA). Second,
+the RMSD itself: the first value looked mediocre until it became clear that the atom
+labelling, not the pose, was responsible — which is why the final script enumerates the
+symmetric labellings explicitly instead of trusting the file order. The figures were the third
+time sink: several rendering attempts were needed before the panels were readable, and the
+first version of Figure 2 had to be rebuilt from scratch (see Troubleshooting).
 
 ---
 
 ## Notes and limitations
 
-- The receptor is kept rigid; trypsin's S1 pocket is pre-organised, so this is a fair
-  approximation here, but it would not be for a receptor that closes on binding.
-- Vina's scoring function has no explicit electrostatic term, so the salt bridge is
-  rewarded mostly through the hydrogen-bond and hydrophobic terms. A scoring function
-  with electrostatics would be a sensible cross-check.
-- Only the top-ranked pose is analysed. The second mode is 0.046 Å away (RMSD l.b.) with
-  an essentially identical score, i.e. the search converged on the same answer twice.
-- Waters and the structural Ca²⁺ were removed as instructed. The Ca²⁺ site is far from
-  the S1 pocket and does not contact the ligand.
+- The receptor is kept rigid. Trypsin's S1 pocket is pre-organised — the backbone forms a
+  β-barrel and Asp189 is fixed at the bottom — so this is a fair approximation here. To check
+  it, the S1 pocket of 3PTB was superposed on two ligand-free trypsin structures (2PTN, 1TPO):
+  after aligning 220 Cα atoms (backbone RMSD 0.10 Å), the 74 pocket atoms deviate by 0.25 Å on
+  average. It would not be a fair approximation for a receptor that closes on binding.
+- Re-docking uses the holo structure, i.e. the pocket is already in its ligand-bound
+  conformation. This makes the test easier than prospective docking — that is the nature of
+  the validation, not a flaw of the protocol, but it should be stated.
+- Vina's scoring function has no explicit electrostatic term, so the salt bridge to Asp189 is
+  rewarded mainly through the hydrogen-bond term. A scoring function with electrostatics
+  (AutoDock4, or a rescoring step) would be a sensible cross-check.
+- Only the top-ranked pose is analysed. Modes 1 and 2 differ by 0.046 Å (RMSD l.b.) with
+  essentially identical scores, i.e. independent searches converged on the same answer.
+- Waters and the structural Ca²⁺ were removed as instructed. The Ca²⁺ site is ~24 Å from the
+  ligand and does not contact it.

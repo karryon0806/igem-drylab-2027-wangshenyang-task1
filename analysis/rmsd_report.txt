@@ -1,7 +1,7 @@
 RMSD report - 3PTB / benzamidine re-docking
 ==============================================
-crystal ligand : C:\Users\14336\Documents\deepseek-harness\default-workspace\igem\repo\analysis\..\prep\ligand.pdb
-docked pose    : C:\Users\14336\Documents\deepseek-harness\default-workspace\igem\repo\analysis\..\docking\vina_out.pdbqt (MODEL 1)
+crystal ligand : C:\Users\14336\Documents\deepseek-harness\default-workspace\igem\igem-drylab-2027-wangshenyang-task1\analysis\..\prep\ligand.pdb
+docked pose    : C:\Users\14336\Documents\deepseek-harness\default-workspace\igem\igem-drylab-2027-wangshenyang-task1\analysis\..\docking\vina_out.pdbqt (MODEL 1)
 
 RMSD over all labelings of the same molecule:
    0.366 A   (N1/N2 swapped, ring flipped)

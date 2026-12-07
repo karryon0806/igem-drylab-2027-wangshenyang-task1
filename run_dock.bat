@@ -13,8 +13,13 @@ if not exist ..\prep\receptor.pdbqt (
 echo.
 echo ==== docking with AutoDock Vina ====
 "%IGEM_VINA%" --config config.txt > vina_log.txt 2>&1
+REM capture Vina's exit code immediately: the following "type" would overwrite it
+set "VINA_RC=%ERRORLEVEL%"
 type vina_log.txt
-if errorlevel 1 ( echo [ERROR] docking failed & pause & exit /b 1 )
+if not "%VINA_RC%"=="0" (
+  echo [ERROR] docking failed with exit code %VINA_RC%
+  pause & exit /b 1
+)
 echo.
 echo [done] docking\vina_out.pdbqt   docking\vina_log.txt
 pause

@@ -22,8 +22,8 @@ color 0x2F5D8A, crystal and elem N
 # ---- Vina pose: thicker sticks + small spheres, so the two are separable ---
 show sticks, docked and not elem H
 set stick_radius, 0.16, docked
-color 0xE2603F, docked and elem C
-color 0xE2603F, docked and elem N
+color 0xE4502A, docked and elem C
+color 0xE4502A, docked and elem N
 show spheres, docked and elem C
 set sphere_scale, 0.16, docked and elem C
 
@@ -42,4 +42,4 @@ set specular, 0.2
 set shininess, 40
 set ray_trace_mode, 0
 
-png figures/figure2_superposition.png, width=2400, height=1800, dpi=300, ray=1
+png figures/raw_fig2.png, width=2400, height=1800, dpi=300, ray=1
