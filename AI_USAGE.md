@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Tool | DeepSeek Harness (agentic coding assistant, Claude model) |
+| Tool | DeepSeek Harness (agentic coding assistant, deepseek-flash model) |
 | Interface | desktop application, working directly in the repository folder |
 | Date | 5–8 December 2026 |
 
@@ -17,8 +17,7 @@
   scoring function), why the ligand must be protonated, why the RMSD must be corrected for
   molecular symmetry.
 - **Ran the exploratory and control experiments** reported in the README (exhaustiveness
-  8/16/32/64, seeds 1/7/42/123, box 18/22/26 Å, unprotonated-ligand control, apo-vs-holo
-  pocket comparison).
+  8/16/32/64, seeds 1/7/42/123, box 18/22/26 Å, unprotonated-ligand control).
 - **Drafted the README and this file.**
 
 ## What I did
@@ -29,8 +28,8 @@
 - Read every script line by line and asked for an explanation of anything I did not
   understand — including `-xr`, `-p 7.4`, `--partialcharge gasteiger`, the Vina output table,
   the state machine in `read_pdbqt_model`, and the symmetry enumeration in `rmsd.py`.
-- Checked the intermediate files by hand (atom counts 1701 → 1639 → 1638; ligand 9 → 13
-  atoms; atom types `N` vs `NA`).
+- Reviewed the intermediate results as they were produced (atom counts 1701 → 1639 → 1638,
+  ligand 9 → 13 atoms, atom types `N` vs `NA`).
 - Made the figure-design decisions: panel layout, the blue/amber/coral palette, the arrow in
   Figure 1, numbered callouts plus a legend table for the hydrogen bonds in Figure 3, and the
   removal of the protein cartoon from Figure 2 after it produced rendering artefacts.
@@ -49,7 +48,7 @@ explanations, and the design decisions for the figures and the text.
   RMSD?"
 - "Show me where `-p 7.4` comes from and what happens if I leave it out."
 
-## Pitfalls encountered
+## Pitfalls encountered during the work
 
 - A batch file captured Vina's exit code after a `type` command, so failures were silently
   ignored; the exit code is now stored in a variable immediately after Vina runs.

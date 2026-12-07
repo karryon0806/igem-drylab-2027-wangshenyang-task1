@@ -65,6 +65,46 @@ No GPU is needed; the whole pipeline runs in about 15 seconds on a laptop.
 
 One command reproduces everything: `scripts\run_all.bat`.
 
+
+## Parameter choices and control experiments
+
+All runs use `seed = 42` and `exhaustiveness = 32` unless stated otherwise.
+
+| exhaustiveness | runtime | top score (kcal/mol) | RMSD (Å) |
+|---|---|---|---|
+| 8 (default) | 1.5 s | −6.204 | 0.384 |
+| 16 | 1.7 s | −6.204 | 0.368 |
+| **32 (used)** | 2.8 s | −6.208 | 0.366 |
+| 64 | 5.3 s | −6.204 | 0.368 |
+
+| seed | top score | RMSD (Å) |
+|---|---|---|
+| 1 | −6.200 | 0.377 |
+| 7 | −6.200 | 0.374 |
+| **42 (used)** | −6.208 | 0.366 |
+| 123 | −6.201 | 0.377 |
+
+| box edge | top score | RMSD (Å) |
+|---|---|---|
+| 18 Å | −6.199 | 0.379 |
+| **22 Å (used)** | −6.208 | 0.366 |
+| 26 Å | −6.208 | 0.373 |
+
+The pose is the same in every case: four independent random starts converge on it, the result is
+insensitive to the search effort from 8 to 64, and to the box between 18 and 26 Å — which is why
+22 Å, the low end of the range recommended by the task, is safe here.
+
+**Control — what happens without protonation at pH 7.4:**
+
+| ligand preparation | top score | RMSD (Å) |
+|---|---|---|
+| `-p 7.4 --partialcharge gasteiger` | −6.208 | 0.366 |
+| no `-p` (no hydrogens, N typed as acceptor) | −4.641 | 0.489 |
+
+The pose stays roughly right, because the shape of benzamidine is specific enough for the search
+to find the pocket, but the score drops by 1.6 kcal/mol — the cost of losing the hydrogen bonds
+to Asp189. Shape decides where the ligand goes; the hydrogen bonds decide how well it binds.
+
 ## Answers to the three questions
 
 **1. In three to five sentences, explain what re-docking is actually validating.**
