@@ -6,7 +6,7 @@
 |---|---|
 | Tool | DeepSeek Harness (agentic coding assistant, Claude model) |
 | Interface | desktop application, working directly in the repository folder |
-| Date | 5–8 December 2025 |
+| Date | 5–8 December 2026 |
 
 ## What the AI did
 
