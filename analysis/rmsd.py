@@ -27,7 +27,8 @@ import os
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.join(ROOT, "analysis")
 LIGAND_PDB = os.path.join(HERE, "..", "prep", "ligand.pdb")
 POSE_PDBQT = os.path.join(HERE, "..", "docking", "vina_out.pdbqt")
 REPORT = os.path.join(HERE, "rmsd_report.txt")
@@ -110,8 +111,8 @@ def main():
     lines = []
     lines.append("RMSD report - 3PTB / benzamidine re-docking")
     lines.append("=" * 46)
-    lines.append(f"crystal ligand : {LIGAND_PDB}")
-    lines.append(f"docked pose    : {POSE_PDBQT} (MODEL 1)")
+    lines.append(f"crystal ligand : {os.path.relpath(LIGAND_PDB, ROOT)}")
+    lines.append(f"docked pose    : {os.path.relpath(POSE_PDBQT, ROOT)} (MODEL 1)")
     lines.append("")
     lines.append("RMSD over all labelings of the same molecule:")
     for value, label, _ in sorted(results):

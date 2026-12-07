@@ -124,6 +124,8 @@ reproducible.
 
 ## Figures
 
+One-sentence captions are also collected in `figures/captions.md`.
+
 **A — `figures/figure1_overview.png`**
 Bovine trypsin (ribbon; helices blue, β-strands amber, loops pale grey) with benzamidine
 (coral) bound in the S1 pocket. The arrow marks the ligand, which sits at the bottom of a
