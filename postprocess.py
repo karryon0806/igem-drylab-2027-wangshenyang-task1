@@ -34,6 +34,20 @@ def font(size, bold=False):
         return ImageFont.load_default()
 
 
+CAPTION_H = 140
+
+
+def add_caption(im, text):
+    """Pad the render with a white band at the bottom and write a one-sentence caption."""
+    w, h = im.size
+    canvas = Image.new("RGB", (w, h + CAPTION_H), (255, 255, 255))
+    canvas.paste(im, (0, 0))
+    d = ImageDraw.Draw(canvas)
+    f = font(36)
+    d.text((70, h + 44), text, font=f, fill=INK)
+    return canvas
+
+
 def panel_letter(draw, letter, xy=(70, 40)):
     draw.text(xy, letter, font=font(84, bold=True), fill=INK)
 
@@ -77,6 +91,7 @@ def figure1():
     arrow(d, tail, tip, width=9, head=30)
     d.text((430, 1315), "benzamidine", font=font(48, bold=True), fill=INK)
 
+    im = add_caption(im, "Figure 1. Bovine trypsin with benzamidine (coral) bound in the S1 pocket, marked by the arrow.")
     im.save(os.path.join(FIG, "figure1_overview.png"), optimize=True)
 
 
@@ -101,6 +116,7 @@ def figure2():
     d.line([(760, y2), (900, y2)], fill=CORAL, width=12)
     d.text((930, y2 - 26), "Vina top-ranked pose", font=fx, fill=INK)
 
+    im = add_caption(im, "Figure 2. Crystal pose (blue) and Vina top-ranked pose (coral) overlaid; symmetry-corrected RMSD = 0.37 Å.")
     im.save(os.path.join(FIG, "figure2_superposition.png"), optimize=True)
 
 
@@ -147,6 +163,7 @@ def figure3():
         leader(d, text_xy, anchor)
         d.text(text_xy, label, font=fb, fill=INK)
 
+    im = add_caption(im, "Figure 3. Close-up of the S1 pocket; the four hydrogen bonds are numbered and listed in the table.")
     im.save(os.path.join(FIG, "figure3_closeup.png"), optimize=True)
 
 

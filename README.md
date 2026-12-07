@@ -46,15 +46,31 @@ No GPU is needed; the whole pipeline runs in about 15 seconds on a laptop.
 ## Reproduction
 
 ```
-repo/
-├── prep/          3PTB.pdb → receptor.pdb / ligand.pdb → receptor.pdbqt / ligand.pdbqt
-├── docking/       Vina configuration and output
-├── analysis/      RMSD calculation
-├── pymol/         the three rendering scripts
-├── figures/       raw renders + the delivered, annotated images
-├── docs/          archived first attempt (see Troubleshooting)
-└── postprocess.py adds the typographic layer to the three renders
+igem-drylab-2027-wangshenyang-task1/
+├── README.md            this file: reproduction steps + answers to the three questions
+├── AI_USAGE.md          which parts were AI-assisted, and what I did myself
+├── requirements.txt     Python packages (PyMOL, Open Babel, NumPy, Pillow)
+├── run_all.bat          one click: steps 2-7 including the figure typesetting
+├── run_prep.bat         steps 2-3 only (split + convert)
+├── run_dock.bat         step 5 only (docking)
+├── postprocess.py       step 7b: the typographic layer of the figures
+├── figures/             the three delivered PNGs, caption burned into each panel
+├── pymol/               fig1.pml, fig2.pml, fig3.pml - the rendering scripts
+├── docking/             config.txt, vina_out.pdbqt, vina_log.txt
+├── analysis/            rmsd.py + rmsd_report.txt (step 6)
+├── prep/                3PTB.pdb, receptor/ligand .pdb and .pdbqt, 01_extract.py
+└── docs/                fig2_attempt1_cartoon_artifact.png (see Troubleshooting)
 ```
+
+The task's suggested layout is followed; five items are extra and each has a job:
+
+| extra item | why it exists |
+|---|---|
+| `requirements.txt` | the task recommends shipping an environment file if you have one |
+| `run_*.bat` | one-click reproduction on Windows; the README also lists the plain commands for other systems |
+| `postprocess.py` | the "post-processing in Illustrator" step of the task, done in code |
+| `analysis/` | the RMSD calculation is a separate deliverable (step 6) and is not docking itself |
+| `docs/` | keeps the failed first render out of `figures/` while still documenting it |
 
 `run_all.bat` chains all steps; the individual commands are listed below.
 
@@ -124,7 +140,7 @@ reproducible.
 
 ## Figures
 
-One-sentence captions are also collected in `figures/captions.md`.
+Each PNG carries its one-sentence caption in a white band below the molecule.
 
 **A — `figures/figure1_overview.png`**
 Bovine trypsin (ribbon; helices blue, β-strands amber, loops pale grey) with benzamidine
